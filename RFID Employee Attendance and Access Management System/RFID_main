@@ -1,0 +1,152 @@
+/*   RFID_main_function  */
+#include "RFID_header.h"
+#define LED (1 << 17)
+
+int main()
+{
+    u8 h, m, s;
+    u8 date, month, year, day;
+    u32 j, authorized;
+
+		char authorized_id[4][13] ={
+    "4900C8FDDCA0",
+    "4900C9C08FCF",
+    "SA49TH0CSH09",
+    "4900C90233B1"
+		};
+    IODIR0 |= LED;
+    IOSET0 = LED;        // Initially LED OFF - (active-low)
+    uart0_init(9600);    // Initialize UART0 and I2C 
+
+    config_vic_for_uart0();
+    i2c_init();  
+
+    /*   Set initial time and date   */
+    i2c_write(0xD0, 0x02, 0x15);  //hours
+    i2c_write(0xD0, 0x01, 0x20);  //minutes
+    i2c_write(0xD0, 0x00, 0x00);  //seconds
+
+    i2c_write(0xD0, 0x04, 0x13);  //Date
+    i2c_write(0xD0, 0x05, 0x12);  //Month
+    i2c_write(0xD0, 0x06, 0x26);  //Year
+    i2c_write(0xD0, 0x03, 0x01);  //Day 
+
+    uart0_tx_string("RTC INITIALIZED\r\n");
+		uart0_tx_string("\r\n WAITING FOR RFID ");
+		while(1)
+		{
+					if(flag == 1)
+					{
+									authorized = 0;
+									uart0_tx_string("\r\nRFID ID: ");
+
+									/*   Display received RFID ID   */
+									for(j = 0; j < 12; j++)
+									{
+											uart0_tx(temp[j]);
+									}
+
+									uart0_tx_string("\r\n");
+
+									/*   Compare received ID with 4 stored IDs   */
+									for(int i = 0; i < 4; i++)
+									{
+											authorized = 1;
+											for(j = 0; j < 12; j++)
+											{
+														if(temp[j] != authorized_id[i][j])
+														{
+																authorized = 0;
+																break;
+														}
+											}
+											if(authorized == 1)
+														break;
+									}
+							if(authorized == 1)
+							{
+									uart0_tx_string("AUTHORISED CARD\r\n");
+							}
+							else
+							{
+									uart0_tx_string("UNAUTHORISED CARD\r\n");
+
+									/*   Blink LED three times   */
+									for(j = 0; j < 3; j++){
+												IOCLR0 = LED;
+												delay_ms(300);
+
+												IOSET0 = LED;
+												delay_ms(300);
+									}
+							}
+
+								/* Reset RFID reception variables */
+								count = 0;
+								flag = 0;
+
+        /*   Read RTC registers   */
+        h = i2c_read(0xD1, 0x02);
+        m = i2c_read(0xD1, 0x01);
+        s = i2c_read(0xD1, 0x00);
+
+        date = i2c_read(0xD1, 0x04);
+        month= i2c_read(0xD1, 0x05);
+        year = i2c_read(0xD1, 0x06);
+        day  = i2c_read(0xD1, 0x03);
+
+        s &= 0x7F;
+
+        /*   Print time   */
+        uart0_tx_string("\r\nTime : ");
+
+        uart0_tx((h/16) + '0');
+        uart0_tx((h%16) + '0');
+        uart0_tx(':');
+
+        uart0_tx((m/16) + '0');
+        uart0_tx((m%16) + '0');
+        uart0_tx(':');
+
+        uart0_tx((s/16) + '0');
+        uart0_tx((s%16) + '0');
+
+        /*   Print date   */
+        uart0_tx_string("\r\nDate : ");
+
+        uart0_tx((date/16) + '0');
+        uart0_tx((date%16) + '0');
+        uart0_tx('/');
+
+        uart0_tx((month/16) + '0');
+        uart0_tx((month%16) + '0');
+        uart0_tx('/');
+
+        uart0_tx_string("20");
+
+        uart0_tx((year/16) + '0');
+        uart0_tx((year%16) + '0');
+
+        /*   Print weekday   */
+        uart0_tx_string("\r\nDay  : ");
+
+        if(day == 1)
+            uart0_tx_string("SUN");
+        else if(day == 2)
+            uart0_tx_string("MON");
+        else if(day == 3)
+            uart0_tx_string("TUE");
+        else if(day == 4)
+            uart0_tx_string("WED");
+        else if(day == 5)
+            uart0_tx_string("THU");
+        else if(day == 6)
+            uart0_tx_string("FRI");
+        else if(day == 7)
+            uart0_tx_string("SAT");
+
+        uart0_tx_string("\r\n-------------------------");
+        delay_ms(100);
+			}
+		}
+}
