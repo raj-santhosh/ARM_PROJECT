@@ -1,0 +1,27 @@
+#include<LPC21xx.h>
+typedef unsigned char u8;
+typedef unsigned int u32;
+
+/*	GLOBAL VARIABLES	 */
+extern volatile u8 temp[13];
+extern volatile u32 count;
+extern volatile u32 flag;
+
+/*	UART0 INTERRUPT	 */
+extern void config_vic_for_uart0(void);
+
+/*	UART0 DRIVERS 	*/
+extern void uart0_init(unsigned int baud);
+extern void uart0_tx(unsigned char data);
+extern void uart0_tx_string(char *ptr);
+extern void uart0_rx_string(unsigned char *ptr, int len);
+
+/*	DELAY FUNCTION	 */
+extern void delay_ms(unsigned int ms);
+extern void delay_sec(unsigned int sec);
+
+/*	I2C DRIVERS  */
+extern void i2c_init(void);
+extern void i2c_write(u8 sa, u8 mr, u8 data);
+extern u8 i2c_read(u8 sa, u8 mr);
+
