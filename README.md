@@ -139,8 +139,6 @@ RFID-ATTENDANCE-SYSTEM/
 |-- README.md
 ```
 
-*Adjust the filenames and folders to match your actual repository.*
-
 ## Key Features
 
 - Interrupt-driven UART communication.
@@ -174,5 +172,3 @@ RFID-ATTENDANCE-SYSTEM/
 ## Conclusion
 
 This project demonstrates the integration of embedded systems and Linux applications to develop an automated RFID-based attendance management system. It provides practical experience in UART interrupts, I2C communication, RTC interfacing, embedded C programming, and Linux serial communication.
-
-this will perfect to put my readme file ?or anything imp
